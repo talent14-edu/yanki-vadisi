@@ -1053,7 +1053,9 @@ function kameraGuncelle(dt) {
       if (s.t < 1) { _hk.lerpVectors(s.p0, _hk, k); _hb.lerpVectors(s.b0, _hb, k); }
     } else { _hk.lerpVectors(s.p0, s.p1, k); _hb.lerpVectors(s.b0, s.b1, k); }
     kam.poz.copy(_hk); kam.bak.copy(_hb);
-  } else {
+  } else if (durum.basladi) {
+    // Giriş ekranında kamerayı dongu() yörüngeye koyar; bu takip dalı o zaman çalışırsa
+    // her kare dt kadar oyuncuya çekip kare süresi oynadıkça titretiyordu.
     if (oyuncu.hiz > .8 && U.zaman.value - kam.sonSurukle > 1.4) {
       const arka = -oyuncu.yon;
       let f = arka - kam.yaw; f = Math.atan2(Math.sin(f), Math.cos(f)); kam.yaw += f * Math.min(1, dt * .9);
