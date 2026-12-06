@@ -180,6 +180,8 @@ body.sinema #vinyet{box-shadow:inset 0 0 30vmin rgba(0,0,0,.8)}
 .ozet b{display:block;font:800 clamp(24px,calc(3.6*var(--u)),46px)/1 "Baloo 2";color:var(--altin)}
 #gozden{text-align:left;margin:calc(1.4*var(--u)) 0;display:none}
 #gozden.acik{display:block}
+/* gözden geçirme açıkken yıldız/özet gizlenir: altı açıklama kaydırmadan sığsın */
+#son.goz #yildizlar,#son.goz #sonMetin,#son.goz #ozet{display:none}
 #gozden li{list-style:none;padding:max(12px,.75em) max(16px,1em);border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:.55em;font:700 clamp(13px,calc(1.55*var(--u)),20px)/1.35 "Nunito"}
 #gozden li b{color:var(--yesil)} #gozden li em{font-style:normal;opacity:.8;display:block;margin-top:.2em}
 #tesekkur .kart{text-align:left}
@@ -1379,7 +1381,7 @@ function sonGoster() {
   $("ozet").innerHTML = oz.join("");
   $("gozden").innerHTML = OYUN.sorular.map((q, k) => `<li>${durum.ilkDogru[k] ? "✅" : "🔸"} ${esc(q.s)}<br><b>${esc(q.c[q.d])}</b><em>${esc(q.a)}</em></li>`).join("");
   yaz("tekrar", T.tekrar); yaz("gozdenD", T.gozden);
-  $("gozdenD").onclick = () => { $("gozden").classList.toggle("acik"); SES.cal("tik", .5); };
+  $("gozdenD").onclick = () => { const ac = $("gozden").classList.toggle("acik"); $("son").classList.toggle("goz", ac); SES.cal("tik", .5); };
   $("tekrar").onclick = () => location.reload();
   $("son").classList.add("acik"); $("hud").classList.remove("acik");
 }
@@ -1435,6 +1437,30 @@ async function basla(sinif) {
   setTimeout(() => { if (durum.cozulen === 0 && durum.soruAcik < 0) konus(T.tilki.yol[0], 7000); }, 7600);
   if (sinif) setTimeout(() => $("rehber").animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 900, iterations: 3 }), 2000);
 }
+
+/* =====================================================================
+   PANELLERİ EKRANA SIĞDIR (kaydırma çubuğu yerine orantılı küçült)
+   Yazı boyutlarının px alt sınırları kısa ekranlarda (AI-LA iframe'i ~700px)
+   soru kartını taşırıyordu. İçerik her değiştiğinde sığana kadar zoom küçülür.
+   ===================================================================== */
+function sigdirKur(kutu, enAz = .5) {
+  const ic = document.createElement("div"); ic.className = "sigIc";
+  while (kutu.firstChild) ic.appendChild(kutu.firstChild);
+  kutu.appendChild(ic);
+  const tasti = () => kutu.scrollHeight > kutu.clientHeight;
+  const sigdir = () => {
+    ic.style.zoom = 1; if (!tasti()) return;
+    let alt = enAz, ust = 1;
+    for (let k = 0; k < 7; k++) { const m = (alt + ust) / 2; ic.style.zoom = m; if (tasti()) ust = m; else alt = m; }
+    ic.style.zoom = alt;
+  };
+  let bekl = 0; const iste = () => { if (!bekl) bekl = requestAnimationFrame(() => { bekl = 0; sigdir(); }); };
+  new MutationObserver(iste).observe(ic, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+  addEventListener("resize", iste);
+  document.fonts?.ready.then(iste);
+}
+sigdirKur($("soru"));
+document.querySelectorAll("#son .kart, #tesekkur .kart").forEach(k => sigdirKur(k, .45));
 
 /* =====================================================================
    ANA DÖNGÜ
