@@ -101,7 +101,7 @@ Blender 5.2 ile tek bir deterministik betik çalışır: `blender -b -P build_wo
 - Demir kapı kanatları orta dikişten menteşelenmişti. Menteşe dış kenara alındı.
 - Değirmen sinemasında kamera gövdenin arka yüzüne bakıyordu. Kamera artık kanat tarafına geçiyor.
 - Dar ekranda HUD başlığı ezilip "Su Dö…" görünüyordu. Başlık ikinci satıra indi, konuşma balonu da aşağı kaydı.
-- Küçük ekranda bazı kutuların iç boşluğu 3 px'e kadar düşüyordu. Bütün çerçeveli kutulara en az 8–16 px iç boşluk verildi.
+- Küçük ekranda bazı kutuların iç boşluğu 3 px'e kadar düşüyordu. Bütün çerçeveli ve renkli kutulara en az 12 px iç boşluk verildi.
 
 ## Krediler
 
